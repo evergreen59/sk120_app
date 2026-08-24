@@ -154,25 +154,6 @@ class _CommunicationLogPageState extends ConsumerState<CommunicationLogPage> {
     final content = csv
         ? await repository.exportLogsCsv(id)
         : await repository.exportLogsJson(id);
-    try {
-      await FileSaver.instance.saveFile(
-        name: '${id}_communication_${DateTime.now().millisecondsSinceEpoch}',
-        bytes: Uint8List.fromList(utf8.encode(content)),
-        fileExtension: csv ? 'csv' : 'json',
-        mimeType: csv ? MimeType.csv : MimeType.json,
-      );
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('文件已保存')));
-      }
-    } catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('保存失败：$error')));
-      }
-    }
     if (!context.mounted) return;
     await showDialog<void>(
       context: context,
@@ -183,7 +164,10 @@ class _CommunicationLogPageState extends ConsumerState<CommunicationLogPage> {
           child: SingleChildScrollView(
             child: SelectableText(
               content,
-              style: const TextStyle(fontFamily: AppFonts.sans, fontSize: 11),
+              style: const TextStyle(
+                fontFamily: AppFonts.sans,
+                fontSize: 11,
+              ),
             ),
           ),
         ),
@@ -203,6 +187,26 @@ class _CommunicationLogPageState extends ConsumerState<CommunicationLogPage> {
         ],
       ),
     );
+    if (!context.mounted) return;
+    try {
+      await FileSaver.instance.saveFile(
+        name: '${id}_communication_${DateTime.now().millisecondsSinceEpoch}',
+        bytes: Uint8List.fromList(utf8.encode(content)),
+        fileExtension: csv ? 'csv' : 'json',
+        mimeType: csv ? MimeType.csv : MimeType.json,
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('文件已保存')));
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('保存失败：$error')));
+      }
+    }
   }
 }
 

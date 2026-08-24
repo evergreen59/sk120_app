@@ -115,7 +115,21 @@ void main() {
     transport.writes.clear();
     expect(
       (await device.writeDataGroup(
-        const DataGroup(index: 0, voltageSet: 12, currentSet: 1.25),
+        const DataGroup(
+          index: 0,
+          voltageSet: 12,
+          currentSet: 1.25,
+          lowVoltageProtection: 0.5,
+          overVoltageProtection: 30,
+          overCurrentProtection: 4,
+          overPowerProtection: 120,
+          maxOutputHours: 0,
+          maxOutputMinutes: 0,
+          maxOutputAh: 0,
+          maxOutputWh: 0,
+          overTemperatureProtection: 80,
+          powerOnOutput: 0,
+        ),
       )).isSuccess,
       isTrue,
     );
@@ -252,7 +266,21 @@ void main() {
     await device.setOutput(false);
     expect(
       (await device.writeDataGroup(
-        const DataGroup(index: 0, voltageSet: 18.5, currentSet: 2.25),
+        const DataGroup(
+          index: 0,
+          voltageSet: 18.5,
+          currentSet: 2.25,
+          lowVoltageProtection: 0.5,
+          overVoltageProtection: 30,
+          overCurrentProtection: 4,
+          overPowerProtection: 120,
+          maxOutputHours: 0,
+          maxOutputMinutes: 0,
+          maxOutputAh: 0,
+          maxOutputWh: 0,
+          overTemperatureProtection: 80,
+          powerOnOutput: 0,
+        ),
       )).isSuccess,
       isTrue,
     );

@@ -122,6 +122,15 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     final content = csv
         ? await repository.exportSessionsCsv(service.id)
         : await repository.exportSessionsJson(service.id);
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => _ExportDialog(
+        title: csv ? 'CSV 导出内容' : 'JSON 导出内容',
+        content: content,
+      ),
+    );
+    if (!context.mounted) return;
     try {
       await FileSaver.instance.saveFile(
         name: '${service.id}_history_${DateTime.now().millisecondsSinceEpoch}',
@@ -141,14 +150,6 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
         ).showSnackBar(SnackBar(content: Text('保存失败：$error')));
       }
     }
-    if (!context.mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => _ExportDialog(
-        title: csv ? 'CSV 导出内容' : 'JSON 导出内容',
-        content: content,
-      ),
-    );
   }
 
   Future<void> _showDetails(

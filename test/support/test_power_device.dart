@@ -118,8 +118,27 @@ class TestPowerDevice extends PowerDeviceBase {
   @override
   Future<Result<DataGroup>> readDataGroup(int index) async {
     calls.add('readGroup:$index');
-    return groupResult ?? Success(DataGroup(index: index, name: 'M$index'));
+    return groupResult ?? Success(completeDataGroup(index));
   }
+
+  /// A fully populated [DataGroup] used by tests that exercise the hardened
+  /// write path, which rejects any null protection field.
+  static DataGroup completeDataGroup(int index) => DataGroup(
+        index: index,
+        name: 'M$index',
+        voltageSet: 12,
+        currentSet: 1.5,
+        lowVoltageProtection: 0.5,
+        overVoltageProtection: 30,
+        overCurrentProtection: 4,
+        overPowerProtection: 120,
+        maxOutputHours: 0,
+        maxOutputMinutes: 0,
+        maxOutputAh: 0,
+        maxOutputWh: 0,
+        overTemperatureProtection: 80,
+        powerOnOutput: 0,
+      );
 
   @override
   Future<Result<void>> writeDataGroup(DataGroup group) async {
