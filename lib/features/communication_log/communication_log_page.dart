@@ -164,10 +164,7 @@ class _CommunicationLogPageState extends ConsumerState<CommunicationLogPage> {
           child: SingleChildScrollView(
             child: SelectableText(
               content,
-              style: const TextStyle(
-                fontFamily: AppFonts.sans,
-                fontSize: 11,
-              ),
+              style: const TextStyle(fontFamily: AppFonts.sans, fontSize: 11),
             ),
           ),
         ),

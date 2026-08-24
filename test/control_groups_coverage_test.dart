@@ -114,9 +114,7 @@ void main() {
 
     // While output is on, save and call must be blocked and the safety
     // note must be visible.
-    device.publish(
-      device.status.copyWith(outputState: OutputState.on),
-    );
+    device.publish(device.status.copyWith(outputState: OutputState.on));
     await tester.pump();
     expect(find.textContaining('输出开启时不能保存或调用数据组'), findsOneWidget);
   });
