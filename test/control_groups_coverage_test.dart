@@ -76,7 +76,7 @@ void main() {
     final device = TestPowerDevice(
       status: const DeviceStatus(
         connectionState: DeviceConnectionState.connected,
-        outputState: OutputState.on,
+        outputState: OutputState.off,
       ),
     );
     final service = PowerDeviceService(device);
@@ -88,7 +88,14 @@ void main() {
       size: const Size(1200, 1200),
     );
     await tester.pump();
-    expect(find.textContaining('输出开启时不能保存或调用数据组'), findsOneWidget);
+
+    // The page opens with placeholder groups (all fields null). Read the
+    // first group so it becomes fully populated and editable, then verify
+    // the edit dialog round-trips the entered values.
+    await tester.tap(find.byTooltip('读取数据组').first);
+    await tester.pump();
+    await tester.pump();
+    expect(device.calls, contains('readGroup:0'));
 
     await tester.tap(find.byTooltip('编辑数据组').first);
     await tester.pumpAndSettle();
@@ -105,9 +112,12 @@ void main() {
     expect(device.writtenGroups.single.name, 'Bench');
     expect(device.writtenGroups.single.voltageSet, 24);
 
-    await tester.tap(find.byTooltip('读取数据组').first);
+    // While output is on, save and call must be blocked and the safety
+    // note must be visible.
+    device.publish(
+      device.status.copyWith(outputState: OutputState.on),
+    );
     await tester.pump();
-    await tester.pump();
-    expect(device.calls, contains('readGroup:0'));
+    expect(find.textContaining('输出开启时不能保存或调用数据组'), findsOneWidget);
   });
 }

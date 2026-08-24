@@ -15,7 +15,9 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: XYSk120App()));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('启用演示模式'));
-    await tester.pump(const Duration(milliseconds: 300));
+    // Mock connection loads ten groups sequentially, each with a 70 ms
+    // device-read delay. Advance fake time past the full initialization.
+    await tester.pump(const Duration(milliseconds: 800));
 
     expect(find.text('12.00 V'), findsOneWidget);
     expect(find.text('1.250 A'), findsOneWidget);

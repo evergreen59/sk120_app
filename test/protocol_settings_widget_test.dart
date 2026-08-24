@@ -77,6 +77,11 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 250));
 
+    // Placeholder groups are intentionally not loadable until their values have
+    // been read from the device. Populate M0 before opening the preview.
+    await tester.tap(find.byTooltip('读取数据组').first);
+    await tester.pump();
+    await tester.pump();
     await tester.tap(find.text('预览并加载').first);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('预览 M0'), findsOneWidget);
