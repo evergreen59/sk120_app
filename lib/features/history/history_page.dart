@@ -11,6 +11,7 @@ import '../../application/providers.dart';
 import '../../domain/models/device_models.dart';
 import '../../shared/responsive/responsive.dart';
 import '../../shared/widgets/glass_card.dart';
+import '../../shared/widgets/back_button.dart';
 
 class HistoryPage extends ConsumerStatefulWidget {
   const HistoryPage({super.key});
@@ -44,29 +45,37 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
           children: [
-            SectionTitle(
-              title: '输出历史',
-              subtitle: '输出开启至关闭形成一条会话记录',
-              action: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: '导出 CSV',
-                    onPressed: () => _export(context, csv: true),
-                    icon: const Icon(Icons.table_view_outlined),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SubPageBackButton(fallbackLocation: '/monitor'),
+                Expanded(
+                  child: SectionTitle(
+                    title: '输出历史',
+                    subtitle: '输出开启至关闭形成一条会话记录',
+                    action: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: '导出 CSV',
+                          onPressed: () => _export(context, csv: true),
+                          icon: const Icon(Icons.table_view_outlined),
+                        ),
+                        IconButton(
+                          tooltip: '导出 JSON',
+                          onPressed: () => _export(context, csv: false),
+                          icon: const Icon(Icons.data_object_rounded),
+                        ),
+                        IconButton(
+                          tooltip: '刷新',
+                          onPressed: _refresh,
+                          icon: const Icon(Icons.refresh_rounded),
+                        ),
+                      ],
+                    ),
                   ),
-                  IconButton(
-                    tooltip: '导出 JSON',
-                    onPressed: () => _export(context, csv: false),
-                    icon: const Icon(Icons.data_object_rounded),
-                  ),
-                  IconButton(
-                    tooltip: '刷新',
-                    onPressed: _refresh,
-                    icon: const Icon(Icons.refresh_rounded),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
             const SizedBox(height: 18),
             FutureBuilder<List<OutputSession>>(

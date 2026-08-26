@@ -6,6 +6,8 @@ import '../../application/providers.dart';
 import '../../shared/responsive/responsive.dart';
 import '../../shared/widgets/glass_card.dart';
 
+import '../../shared/widgets/back_button.dart';
+
 class ProtectionPage extends StatefulWidget {
   const ProtectionPage({super.key});
   @override
@@ -521,10 +523,7 @@ class _SubPageScaffold extends StatelessWidget {
           children: [
             Row(
               children: [
-                IconButton(
-                  onPressed: () => Navigator.maybePop(context),
-                  icon: const Icon(Icons.arrow_back_rounded),
-                ),
+                const SubPageBackButton(fallbackLocation: '/settings'),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
