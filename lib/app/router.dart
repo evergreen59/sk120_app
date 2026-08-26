@@ -117,7 +117,7 @@ class AppShell extends StatelessWidget {
             ),
             Row(
               children: [
-                if (!mobile && !subpage)
+                if (!mobile)
                   Container(
                     width: wide ? 180 : 84,
                     decoration: const BoxDecoration(

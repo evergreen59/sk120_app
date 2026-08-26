@@ -12,6 +12,8 @@ import '../../domain/models/device_models.dart';
 import '../../shared/responsive/responsive.dart';
 import '../../shared/widgets/glass_card.dart';
 
+import '../../shared/widgets/back_button.dart';
+
 class CommunicationLogPage extends ConsumerStatefulWidget {
   const CommunicationLogPage({super.key});
 
@@ -55,7 +57,7 @@ class _CommunicationLogPageState extends ConsumerState<CommunicationLogPage> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const Text('通信日志'),
-      leading: BackButton(onPressed: () => Navigator.maybePop(context)),
+      leading: const SubPageBackButton(fallbackLocation: '/settings'),
       actions: [
         IconButton(
           tooltip: '导出 CSV',
