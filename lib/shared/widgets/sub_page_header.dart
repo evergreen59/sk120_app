@@ -63,7 +63,10 @@ class SubPageHeader extends StatelessWidget {
           }
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [Expanded(child: titleContent), trailing!],
+            children: [
+              Expanded(child: titleContent),
+              trailing!,
+            ],
           );
         },
       );
