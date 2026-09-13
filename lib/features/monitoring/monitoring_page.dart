@@ -9,6 +9,7 @@ import '../../domain/models/device_models.dart';
 import '../../shared/responsive/responsive.dart';
 import '../../shared/widgets/glass_card.dart';
 import '../../shared/widgets/metric_card.dart';
+import '../../shared/widgets/sub_page_header.dart';
 
 enum _ChartWindow { live, oneMinute, fiveMinutes, tenMinutes }
 
@@ -35,15 +36,28 @@ class _MonitoringPageState extends ConsumerState<MonitoringPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
             children: [
-              SectionTitle(
+              SubPageHeader(
                 title: 'Real-time Monitor',
                 subtitle: status.isConnected
                     ? 'Live telemetry · 2 s sampling'
                     : 'Connect a device to begin sampling',
-                action: TextButton.icon(
-                  onPressed: () => context.push('/monitor/history'),
-                  icon: const Icon(Icons.history_rounded, size: 17),
-                  label: const Text('View History'),
+                trailing: Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    StatusBadge(
+                      label: status.isConnected ? 'Live' : 'Offline',
+                      color: status.isConnected
+                          ? AppColors.green
+                          : AppColors.red,
+                    ),
+                    TextButton.icon(
+                      onPressed: () => context.push('/monitor/history'),
+                      icon: const Icon(Icons.history_rounded, size: 17),
+                      label: const Text('View History'),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 20),

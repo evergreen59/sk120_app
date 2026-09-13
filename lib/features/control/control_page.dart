@@ -105,42 +105,40 @@ class _PageHeader extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 6),
-              Row(
+              // Wrap (not Row) so the connection pill and the mock hint can
+              // drop to a second line on narrow windows instead of
+              // overflowing: the pill is wider than the former bare dot+text.
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: AppColors.green,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 7),
-                  Text(
-                    connected
+                  StatusBadge(
+                    label: connected
                         ? 'Connected'
                         : _connectionLabel(status.connectionState),
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    color: color,
                   ),
-                  if (mode == DeviceMode.mock) ...[
-                    const SizedBox(width: 8),
+                  if (mode == DeviceMode.mock)
                     const Text(
                       '· Mock Device',
                       style: TextStyle(color: AppColors.dim, fontSize: 12),
                     ),
-                  ],
                 ],
               ),
             ],
           ),
         ),
+        const SizedBox(width: 8),
         IconButton(
-          onPressed: () => context.push('/settings'),
-          icon: const Icon(Icons.settings_outlined, color: AppColors.muted),
+          tooltip: '设置',
+          onPressed: () => context.go('/settings'),
+          icon: const Icon(Icons.settings_outlined, color: AppColors.text),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.surface,
+            side: const BorderSide(color: AppColors.border),
+            shape: const CircleBorder(),
+          ),
         ),
       ],
     );
@@ -546,7 +544,7 @@ class _RealtimeOutput extends StatelessWidget {
               ),
             ),
             InkWell(
-              onTap: () => context.push('/monitor'),
+              onTap: () => context.go('/monitor'),
               child: const Text(
                 'More  ›',
                 style: TextStyle(color: AppColors.blueBright, fontSize: 12),
@@ -559,17 +557,22 @@ class _RealtimeOutput extends StatelessWidget {
           children: [
             _OutputValue(
               label: 'Voltage',
-              value: '${_number(status.outputVoltage, 3)} V',
+              value: _number(status.outputVoltage, 3),
+              unit: 'V',
               color: AppColors.blueBright,
             ),
+            const SizedBox(width: 8),
             _OutputValue(
               label: 'Current',
-              value: '${_number(status.outputCurrent, 3)} A',
+              value: _number(status.outputCurrent, 3),
+              unit: 'A',
               color: AppColors.cyan,
             ),
+            const SizedBox(width: 8),
             _OutputValue(
               label: 'Power',
-              value: '${_number(status.outputPower, 2)} W',
+              value: _number(status.outputPower, 2),
+              unit: 'W',
               color: AppColors.green,
             ),
           ],
@@ -583,28 +586,58 @@ class _OutputValue extends StatelessWidget {
   const _OutputValue({
     required this.label,
     required this.value,
+    required this.unit,
     required this.color,
   });
   final String label;
   final String value;
+  final String unit;
   final Color color;
   @override
   Widget build(BuildContext context) => Expanded(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(color: AppColors.dim, fontSize: 11)),
-        const SizedBox(height: 5),
-        Text(
-          value,
-          style: TextStyle(
-            color: color,
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-            fontFeatures: const [FontFeature.tabularFigures()],
+    // Prototype RtCell: dark inset tile, value on top, label below.
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  value,
+                  style: const TextStyle(
+                    color: AppColors.text,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(width: 3),
+                Text(
+                  unit,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: const TextStyle(color: AppColors.dim, fontSize: 10),
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -617,7 +650,12 @@ class _PowerReadout extends StatelessWidget {
   @override
   Widget build(BuildContext context) => GlassCard(
     padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
-    color: Colors.white.withValues(alpha: 0.045),
+    // Prototype gauge card tint: blue into cyan glow.
+    gradient: const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0x243B82F6), Color(0x0F22D3EE), Color(0x08FFFFFF)],
+    ),
     child: Column(
       children: [
         PowerGauge(
@@ -1100,11 +1138,18 @@ class _OutputPanel extends StatelessWidget {
     final enabled = status.outputState == OutputState.on;
     final unknown = status.outputState == OutputState.unknown;
     return GlassCard(
-      color: enabled
-          ? AppColors.green.withValues(alpha: 0.1)
-          : unknown
-          ? AppColors.amber.withValues(alpha: 0.1)
-          : AppColors.surface,
+      // Prototype output card: green tint while the output is on.
+      gradient: enabled
+          ? LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.green.withValues(alpha: 0.16),
+                Colors.white.withValues(alpha: 0.04),
+              ],
+            )
+          : null,
+      color: unknown ? AppColors.amber.withValues(alpha: 0.1) : null,
       child: Row(
         children: [
           Container(
@@ -1232,12 +1277,48 @@ class _PresetButton extends StatelessWidget {
   final Future<void> Function(double voltage, double current) onApply;
 
   @override
-  Widget build(BuildContext context) => OutlinedButton.icon(
-    onPressed: () => onApply(voltage, current),
-    icon: const Icon(Icons.bookmark_outline_rounded, size: 16),
-    label: Text(label),
+  Widget build(BuildContext context) => Material(
+    type: MaterialType.transparency,
+    child: InkWell(
+      onTap: () => onApply(voltage, current),
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: AppColors.text,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${voltage.toStringAsFixed(0)} V · ${_ampLabel(current)} A',
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.dim,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
   );
 }
+
+String _ampLabel(double value) => value == value.roundToDouble()
+    ? value.toInt().toString()
+    : value.toString();
 
 class _InfoLine extends StatelessWidget {
   const _InfoLine({required this.label, required this.value});

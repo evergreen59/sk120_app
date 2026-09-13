@@ -11,6 +11,7 @@ class GlassCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(AppSpacing.md),
     this.color,
+    this.gradient,
     this.borderColor,
     this.onTap,
     this.radius = AppRadius.large,
@@ -20,6 +21,9 @@ class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color? color;
+
+  /// Prototype-style tinted surface. Takes precedence over [color].
+  final Gradient? gradient;
   final Color? borderColor;
   final VoidCallback? onTap;
   final BorderRadius radius;
@@ -35,7 +39,8 @@ class GlassCard extends StatelessWidget {
           margin: margin,
           padding: padding,
           decoration: BoxDecoration(
-            color: color ?? AppColors.surface,
+            color: gradient != null ? null : (color ?? AppColors.surface),
+            gradient: gradient,
             borderRadius: radius,
             border: Border.all(color: borderColor ?? AppColors.border),
             boxShadow: AppShadows.glass,

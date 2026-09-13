@@ -246,12 +246,33 @@ class _GlassTabBar extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        AppShell.destinations[index].$1,
-                        color: current == index
-                            ? AppColors.blueBright
-                            : AppColors.dim,
-                        size: 21,
+                      // Prototype-style radial glow behind the active icon.
+                      // Sized to the icon itself so the bar keeps its
+                      // baseline height (growing it shifts hit areas of
+                      // content scrolled underneath).
+                      Container(
+                        width: 42,
+                        height: 21,
+                        alignment: Alignment.center,
+                        decoration: current == index
+                            ? BoxDecoration(
+                                gradient: RadialGradient(
+                                  colors: [
+                                    AppColors.blueBright.withValues(
+                                      alpha: 0.35,
+                                    ),
+                                    Colors.transparent,
+                                  ],
+                                ),
+                              )
+                            : null,
+                        child: Icon(
+                          AppShell.destinations[index].$1,
+                          color: current == index
+                              ? AppColors.blueBright
+                              : AppColors.dim,
+                          size: 21,
+                        ),
                       ),
                       const SizedBox(height: 3),
                       Text(

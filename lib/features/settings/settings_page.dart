@@ -8,6 +8,7 @@ import '../../domain/models/device_models.dart';
 import '../../shared/responsive/responsive.dart';
 import '../../shared/widgets/glass_card.dart';
 import '../../shared/widgets/number_input_dialog.dart';
+import '../../shared/widgets/sub_page_header.dart';
 
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
@@ -31,7 +32,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
             children: [
-              const SectionTitle(
+              const SubPageHeader(
                 title: 'Settings',
                 subtitle: 'Device, protection, communication and diagnostics',
               ),

@@ -24,7 +24,15 @@ class MetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => GlassCard(
     padding: const EdgeInsets.fromLTRB(14, 13, 14, 14),
-    color: accent.withValues(alpha: 0.08),
+    // Prototype MetricCard tint: accent gradient fading into the glass surface.
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        accent.withValues(alpha: 0.16),
+        Colors.white.withValues(alpha: 0.04),
+      ],
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

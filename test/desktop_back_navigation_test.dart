@@ -5,9 +5,24 @@ import 'package:xy_sk120_control/app/app.dart';
 import 'package:xy_sk120_control/app/router.dart';
 import 'package:xy_sk120_control/application/providers.dart';
 import 'package:xy_sk120_control/data/repositories/in_memory_repository.dart';
+import 'package:xy_sk120_control/domain/models/device_models.dart';
 import 'package:xy_sk120_control/domain/services/power_device.dart';
 
 import 'support/test_power_device.dart';
+
+const _connectedStatus = DeviceStatus(
+  connectionState: DeviceConnectionState.connected,
+  outputState: OutputState.off,
+  cvccState: CvccState.cv,
+  protectionStatus: ProtectionStatus.normal,
+  voltageSet: 12,
+  currentSet: 1.25,
+  outputVoltage: 11.9,
+  outputCurrent: 1.2,
+  outputPower: 14.28,
+  inputVoltage: 24,
+  internalTemperature: 32,
+);
 
 // 900x800 keeps the app in the non-mobile desktop layout while avoiding the
 // wide-rail header overflow caused by the test environment's fallback font.
@@ -20,7 +35,7 @@ Future<void> pumpDesktopApp(WidgetTester tester) async {
     ProviderScope(
       overrides: [
         powerDeviceServiceProvider.overrideWithValue(
-          PowerDeviceService(TestPowerDevice()),
+          PowerDeviceService(TestPowerDevice(status: _connectedStatus)),
         ),
         localRepositoryProvider.overrideWithValue(InMemoryRepository()),
       ],
@@ -30,6 +45,17 @@ Future<void> pumpDesktopApp(WidgetTester tester) async {
   await tester.pumpAndSettle();
   // The global router keeps state across tests; normalize the start location.
   appRouter.go('/control');
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapBackButton(WidgetTester tester) async {
+  final backButton = find.byIcon(Icons.chevron_left_rounded);
+  expect(
+    backButton,
+    findsOneWidget,
+    reason: 'desktop pages entered from Control must offer a back control',
+  );
+  await tester.tap(backButton);
   await tester.pumpAndSettle();
 }
 
@@ -51,13 +77,10 @@ void main() {
     expect(find.text('Nearby devices'), findsOneWidget);
 
     // Tap the in-app back arrow.
-    final backButton = find.byIcon(Icons.arrow_back_rounded);
-    expect(backButton, findsOneWidget);
-    await tester.tap(backButton);
-    await tester.pumpAndSettle();
+    await tapBackButton(tester);
 
     // We should be back on the settings root page.
-    expect(find.text('运行模式'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
   });
 
   testWidgets('desktop: /monitor/history offers a way back to /monitor', (
@@ -72,14 +95,7 @@ void main() {
     expect(find.text('输出历史'), findsOneWidget);
 
     // A back control must exist on desktop where no system back exists.
-    final backButton = find.byIcon(Icons.arrow_back_rounded);
-    expect(
-      backButton,
-      findsOneWidget,
-      reason: 'desktop sub-page must offer an explicit back control',
-    );
-    await tester.tap(backButton);
-    await tester.pumpAndSettle();
+    await tapBackButton(tester);
 
     expect(find.text('Real-time Monitor'), findsOneWidget);
   });
@@ -94,11 +110,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('通信日志'), findsOneWidget);
 
-    final backButton = find.byIcon(Icons.arrow_back_rounded);
-    expect(backButton, findsOneWidget);
+    await tapBackButton(tester);
 
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-    await tester.pumpAndSettle();
-    expect(find.text('运行模式'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
   });
+
+  testWidgets(
+    'desktop: back from /monitor (opened via More) returns to control',
+    (tester) async {
+      await pumpDesktopApp(tester);
+
+      // Enter the monitor page the way the bug report describes: the
+      // Realtime Output card's "More" action on the control page.
+      final more = find.text('More  ›');
+      await tester.ensureVisible(more);
+      await tester.pumpAndSettle();
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(find.text('Real-time Monitor'), findsOneWidget);
+
+      await tapBackButton(tester);
+
+      // The scroll offset is preserved per branch, so scroll the control page
+      // header back into the build cache before asserting the destination.
+      await tester.scrollUntilVisible(
+        find.text('XY-SK120'),
+        -100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('XY-SK120'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'desktop: back from /settings (opened via header button) returns to control',
+    (tester) async {
+      await pumpDesktopApp(tester);
+
+      await tester.tap(
+        find.widgetWithIcon(IconButton, Icons.settings_outlined),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Settings'), findsOneWidget);
+
+      await tapBackButton(tester);
+
+      expect(find.text('XY-SK120'), findsOneWidget);
+    },
+  );
 }
